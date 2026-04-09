@@ -1,0 +1,60 @@
+/*
+ * SSD1306 132x64 OLED Display - Device Tree Overlay
+ * nRF Connect SDK / Zephyr RTOS
+ *
+ * Adjust &i2c0 to match your board's I2C instance (i2c0, i2c1, etc.)
+ * Default I2C address for SSD1306: 0x3C (SA0=GND) or 0x3D (SA0=VCC)
+ */
+
+/ {
+	chosen {
+		zephyr,display = &ssd1306;
+	};
+
+	aliases {
+        rtc = &ds3231_rtc;
+    };
+};
+
+&i2c1 {
+	status = "okay";
+
+	 ds3231_mfd: ds3231@68 {
+        compatible = "maxim,ds3231-mfd";
+        reg = <0x68>;
+        status = "okay";
+
+        ds3231_rtc: rtc {
+            compatible = "maxim,ds3231-rtc";
+            status = "okay";
+            isw-gpios = <&gpio0 0 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+        };
+        
+        ds3231_sensor: sensor {
+            compatible = "maxim,ds3231-sensor";
+            status = "okay";
+        };
+    };
+	
+	ssd1306: ssd1306@3c {
+		compatible = "solomon,ssd1306fb";
+		
+		reg = <0x3c>;
+		label = "SSD1306";
+
+		width  = <128>;
+		height = <64>;
+
+		segment-offset  = <0>;
+		page-offset     = <0>;
+		display-offset  = <0>;//10
+		multiplex-ratio = <63>;
+
+		/* Orientation: normal (0°). For 180° use <3> */
+		segment-remap;
+		com-invdir;
+        com-sequential;
+
+		prechargep = <0x11>;
+	};
+};
